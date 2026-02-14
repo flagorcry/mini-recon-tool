@@ -1,0 +1,87 @@
+import argparse
+import requests
+import re
+from colorama import Fore, init
+
+init(autoreset=True)
+
+
+def bannerr():
+    print(Fore.CYAN + """
+    ==============================================
+                 MINI RECON TOOL
+   ==============================================
+   """)
+
+def parse_arguments():
+    parser = argparse.ArgumentParser(description="Mini HTTP Recon Tool")
+    parser.add_argument("target", help="Target URL (ex: http://example.com)")
+    return parser.parse_args()
+
+def make_request(url):
+    try:
+        response = requests.get(url, timeout=5)
+        print(Fore.GREEN + f"[+] Status Code: {response.status_code}" )
+        print(Fore.GREEN + f"[+] Response Size: {len(response.text)} bytes" )
+        return response
+    except requests.exceptions.RequestsException as e:
+        print(Fore.RED + f"[!] Request Error: {e}")
+        return None
+
+
+def normalize_url(url):
+    if not url.startswith("http://") and not url.startswith ("https://"):
+        url = "http://"+ url
+        return url
+
+
+def extract_title(html):
+    match = re.search(r"<title>(.*?)</title>", html, re.IGNORECASE)
+    if match:
+        return match.group(1)
+    return "No title found"
+
+
+def main():
+    bannerr()
+    args = parse_arguments()
+
+    target = normalize_url(args.target)
+    print(Fore.YELLOW + f"[+] Target: {target}")
+
+    response = make_requests(target)
+    
+    if response:
+        print(Fore.CYAN + "\n[+] Headers: ")
+        for key, value in response.headers.itens():
+            print(f"{key}: {value}")
+        title = extract_title(response.text)
+        print(Fore.MAGENTA + f"\n[+] Page Title: {title}")
+
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
